@@ -892,5 +892,388 @@ consume and the decisions they feed. Know the parts.
 5. **Cost per correct prediction**, the Lean AI metric.`,
     source: "Synthesized for DPM Lab from vendor documentation and public positioning (as of 2026).",
   },
+  {
+    slug: "payments-data-model",
+    title: "How a Payment Becomes Data",
+    category: "definition",
+    tags: ["payments", "fintech", "data-model", "spei"],
+    summary:
+      "A payments product is three tables — what is owed, what moved, and which paid which — and the third one is where the product lives or dies.",
+    body: `Every payments product, under whatever branding, resolves to three things:
+
+| Table | What it holds | Where it comes from |
+|---|---|---|
+| **Obligations** | What the customer owes: supplier invoices, scheduled contributions | Tax authority sync, ERP sync, or the customer typing it |
+| **Payments** | Money that actually moved: amount, rail, funding source, status | Your own ledger plus the payment provider's confirmation |
+| **Allocations** | Which payment settled which obligation | Captured at creation, guessed by a matcher, or entered by hand |
+
+The first two are bookkeeping. **The third is the product.** Without it you
+have moved money but you cannot tell anyone what it paid for, and the
+customer's accountant still has to do the work by hand.
+
+## The rail and the identifiers
+In Mexico, **SPEI** is the interbank rail — near-real-time, and where most
+business supplier payments go. An account is addressed by a **CLABE**, an
+18-digit number. The invoice is a **CFDI**, the electronic tax invoice, and
+its identity is the **UUID** (folio fiscal). That UUID is the only reliable
+way to say which invoice a payment paid.
+
+The catch, and it is the whole problem: a CFDI carries no structured due
+date, and a SPEI transfer carries no invoice reference unless something in
+your product puts one there. The rail and the invoice were designed by
+different people for different reasons, and nothing joins them.
+
+## Four ways an allocation gets created
+1. **At creation** — the customer paid *from* the invoice, so you knew.
+2. **Carried in the file** — a bulk upload with a UUID column filled in.
+3. **By the matcher** — amount and supplier, guessed after the fact.
+4. **By hand** — the customer sits in a screen and links them.
+
+Each step down that list is cheaper for you and more expensive for the
+customer. The share of payments that never reach step 1 or 2 is a real
+product metric, not an engineering detail.
+
+## Coverage is not the same as nothing owed
+You only see a customer's obligations while their connection works. A tax
+authority authorisation expires; an accountant changes; an ERP sync breaks.
+An empty month can mean *they owed nothing* or *we stopped looking*, and
+those lead to opposite decisions. Any serious payments data model carries a
+**coverage table** saying which periods are complete, partial or dark — and
+every metric built on obligations has to respect it.
+
+**Takeaway for a DPM:** the join key is the product. Design the flow so the
+invoice identity travels with the money, because recovering it afterwards is
+guesswork you will be apologising for. See [[reconciliation-and-matching]].`,
+    source: "Written from the BillPay Mexico product case (fictional data packet), 2026.",
+  },
+  {
+    slug: "reconciliation-and-matching",
+    title: "Reconciliation: Why Payments and Invoices Drift Apart",
+    category: "framework",
+    tags: ["payments", "reconciliation", "matching", "ap-automation"],
+    summary:
+      "What breaks payment-to-invoice matching, how to design a matcher that is trusted, and why the right posture is to propose rather than write.",
+    body: `**Reconciliation** is answering "which invoice did this transfer pay?" at
+the end of the month, for every transfer. Finance teams call it the close.
+It is the week their month is hardest, and it is where a payments product
+is kept or dropped.
+
+## Where it breaks
+- **Bulk files.** One upload, hundreds of suppliers, and the invoice
+  reference column is optional — so it is empty. This is usually the
+  largest channel by volume and the worst by match rate.
+- **One payment, several invoices.** A customer pays a supplier's three
+  invoices with a single transfer. One-to-one matching cannot represent it.
+- **Partial payments.** Half now, half later. Same problem, inverted.
+- **The provider's statement.** Some providers send one line per transfer
+  the same day; others send one line per *file* and the per-transfer detail
+  the next business day. Your matcher's timing depends on which.
+- **Receipts that do not say.** A payment receipt is not required to carry
+  the paying account, so it often cannot tell you where the money came from.
+
+## The shape of a matcher you can trust
+A conservative rule beats a clever one, because a wrong link is worse than
+no link — it silently corrupts the customer's books.
+
+A defensible rule matches on **exact amount**, requires the **invoice to
+pre-date the payment**, requires the dates to be **within a sensible
+window**, and then demands **uniqueness in both directions**: exactly one
+candidate invoice for this payment, and that invoice claimed by no other
+payment. Anything ambiguous goes to a human rather than being guessed.
+
+## Propose, do not write
+The strong design posture is that the matcher produces a **proposal**, a
+person approves it, and only then does anything touch the ledger. That
+gives you an audit trail, an undo, and a safe way to ship a matcher whose
+accuracy you have not yet proven in production.
+
+Block the dangerous cases outright: an invoice already linked, an invoice
+already settled, a different company, an amount that does not agree, a
+duplicate approval.
+
+## The metric
+**Unmatched share** — of the payments settled in a period, what fraction had
+no automatic allocation. Count by payment, not by amount, or a handful of
+large transfers will hide a broken channel. Track it per origin: the gap
+between your best channel and your worst is the size of the prize.
+
+**Takeaway for a DPM:** matching accuracy is a trust metric, and trust is
+asymmetric. Measure the unmatched share by channel, fix the channel that
+carries the volume, and never let a matcher write to a ledger unsupervised.
+See [[payments-data-model]] and [[data-quality-dimensions]].`,
+    source: "Written from the BillPay Mexico product case (fictional data packet), 2026.",
+  },
+  {
+    slug: "payment-unit-economics",
+    title: "Where a Payments Product Actually Makes Money",
+    category: "framework",
+    tags: ["payments", "unit-economics", "contribution", "pricing"],
+    summary:
+      "Contribution per customer, the difference between fee income and financing income, and why the headline price is often a rounding error.",
+    body: `**Contribution** is what is left after the costs that move with each
+transaction:
+
+> contribution = transaction fees + financing fees − cost of funds −
+> provider cost − support cost
+
+Not gross margin, not revenue. It is the number that tells you whether one
+more customer, or one more peso of volume, makes you better off.
+
+## Two revenue lines that behave nothing alike
+| | Transaction fee | Financing fee |
+|---|---|---|
+| Charged | Flat, per payment | Percentage of the amount financed |
+| Scales with | Payment **count** | Payment **value** |
+| Typical size | A few pesos | 1–3% of the amount |
+| Competitive pressure | Brutal — rivals go free | Much lower |
+
+A worked example from a real case shape: an average supplier payment of
+**MXN 94,354** with a **MXN 9** transfer fee. That fee is **0.01%** of the
+amount. Financing the same payment at 2% against a 0.5% cost of funds nets
+**1.5%** — about 150 times more. In that business, 99.2% of contribution came
+from financing and 0.8% from transfer fees.
+
+The strategic consequence: a competitor offering free transfers is attacking
+0.8% of your economics. Responding with a discount budget can easily cost
+more than the entire fee line it is defending.
+
+## Put every option in one unit
+Once you know contribution per peso of volume, every roadmap option can be
+priced the same way. If settled volume returns ~0.93% in contribution and
+MXN 647.9M of eligible payments go to competitors each quarter, then **one
+percentage point of share is worth about MXN 60k a quarter** — and a project
+costing MXN 264k has to win 4.4 points, or 2.2 points sustained over two
+quarters. Now a build, a discount and a new product line are comparable.
+
+## Watch for cannibalisation
+A feature can move volume from a high-margin line to a low-margin one and
+look like growth. If a new flow lets customers fund payments from money they
+have collected rather than from your credit line, the volume stays and the
+**financing margin disappears**. Always ask whether the new revenue is
+*incremental* or just relocated.
+
+**Takeaway for a DPM:** find which line the money is actually on before you
+price, discount or build. The loudest competitive threat is often aimed at
+the part of your P&L that barely exists. See [[metric-types]].`,
+    source: "Written from the BillPay Mexico product case (fictional data packet), 2026.",
+  },
+  {
+    slug: "retention-vs-share-of-wallet",
+    title: "Retention in a Payments Product: Artifacts, Cohorts, Share of Wallet",
+    category: "framework",
+    tags: ["payments", "retention", "cohorts", "measurement"],
+    summary:
+      "A quiet account is not a lost account. Classify the silence before you explain it, and check whether the bigger gap is customers leaving or customers only partly using you.",
+    body: `Most payments dashboards flag a customer as inactive after some window
+with no payment. That flag is a **question**, not a finding.
+
+## Four reasons an account goes quiet
+1. **Nothing was due.** Construction firms pay between projects; schools buy
+   before term; some obligations are bimonthly by law. A 30-day window
+   against a 60-day cycle manufactures churn.
+2. **You lost visibility.** The invoice connection broke, so you cannot see
+   what they owed — or whether they paid it.
+3. **They paid elsewhere.** Real demand, lost to a bank portal or a rival.
+   This is the only group worth winning back.
+4. **They are genuinely gone.**
+
+Classify every flagged account into those four before you explain anything.
+In one real case, of 454 accounts the dashboard called inactive, 90 had
+almost nothing due, 30 had broken coverage, and 94 were still paying inside
+a wider window. Only 240 had actually stopped — the chart overstated churn
+by 89%.
+
+## Beware the measurement artifact
+Two patterns to check before believing a retention curve:
+
+- **Cadence.** If obligations arrive every two months and your chart counts
+  in 30-day buckets, the curve will zig-zag and the dips are not customers
+  leaving.
+- **A cliff at a fixed age.** A drop that always lands at the same tenure is
+  usually something *you* did on a timer — an introductory offer expiring, a
+  trial ending, a contract renewing.
+
+## Look for the natural experiment first
+If an offer ran for four months and not before or after, you already have
+treatment and control at matched tenure, sitting in data you collected
+anyway. Comparing the groups costs nothing and is often cleaner than the
+experiment you were about to design. Run the new experiment for the question
+the history genuinely cannot answer.
+
+## Retention is not the only pool
+A customer who still pays you may be sending most of their volume somewhere
+else. **Share of wallet** — what fraction of a customer's eligible payments
+run through you — frequently reveals more money than churn does, and those
+customers do not have to be re-sold. Churned accounts often sit near zero
+share, which means winning them back is a sales motion, not a product fix.
+
+**Takeaway for a DPM:** split the flag into causes, check whether the shape
+of the curve is an artifact of your own calendar, and compare the leak
+inside your active base against the loss outside it before choosing where
+to spend. See [[funnel-conversion-analysis]] and [[payment-unit-economics]].`,
+    source: "Written from the BillPay Mexico product case (fictional data packet), 2026.",
+  },
+  {
+    slug: "rag-architecture",
+    title: "RAG: Retrieval-Augmented Generation, and Where It Breaks",
+    category: "industry-context",
+    tags: ["rag", "llm", "retrieval", "architecture", "2026"],
+    summary:
+      "The pipeline from documents to a grounded answer, the five places it fails in production, and the two numbers you have to measure separately.",
+    body: `**Retrieval-augmented generation** puts your own content in front of a
+language model at question time, so the answer is grounded in your data
+rather than in whatever the model remembered during training.
+
+## The pipeline
+| Stage | What happens | What a DPM owns |
+|---|---|---|
+| **Ingest** | Pull documents, tickets, tables, wiki pages | Which sources, and their freshness SLO |
+| **Chunk** | Split into retrievable pieces | Chunk size and overlap; keep tables and headings intact |
+| **Embed** | Turn each chunk into a vector | Model choice; re-embedding cost when you change it |
+| **Index** | Store vectors plus metadata filters | Tenancy, permissions, deletion |
+| **Retrieve** | Fetch the top candidates for a question | Vector, keyword, or hybrid; how many |
+| **Rerank** | Reorder with a sharper, slower model | Whether the latency is worth it |
+| **Generate** | Answer, with citations back to chunks | Refusal behaviour when retrieval is thin |
+
+## Where it actually breaks
+1. **Chunking.** Most bad RAG is bad chunking. A table split down the middle
+   or a clause cut from its heading retrieves as nonsense.
+2. **Retrieval, not the model.** When the answer is wrong, the right chunk
+   usually was not in the context. Check recall before you blame generation.
+3. **Pure vector search on names and codes.** Embeddings are weak on exact
+   identifiers — invoice numbers, SKUs, error codes. **Hybrid** search with
+   keyword matching fixes more than a bigger model will.
+4. **Staleness and permissions.** The index is a copy. It goes out of date,
+   and it will happily serve a document the asker should not see unless
+   permissions are filters at query time, not a cleanup job.
+5. **No evaluation.** Without a graded question set you are shipping vibes.
+
+## Measure two things separately
+- **Retrieval quality** — was the right chunk in the context at all?
+  (recall@k)
+- **Answer faithfulness** — given that context, is the answer supported by
+  it and correctly cited?
+
+Collapsing them into one "accuracy" number hides which half to fix. This is
+the same trap as agent monitoring: knowing a system ran is not knowing it was
+right. See [[agent-observability-gap]].
+
+## What a Data PM asks
+What is the freshness SLO on the index? What happens when retrieval returns
+nothing — does it refuse or improvise? Are citations clickable back to the
+source? What does a correct answer cost, and is a smaller model enough for
+the common questions? See [[lean-ai-cost-economics]] and
+[[ontology-as-infrastructure]].
+
+**Takeaway for a DPM:** RAG is a data-pipeline product wearing an AI hat.
+Freshness, coverage, permissions and evaluation are the roadmap; the model
+is the easy part to swap.`,
+    source: "Synthesized for DPM Lab from current practice (as of 2026).",
+  },
+  {
+    slug: "data-architecture-patterns",
+    title: "Warehouse, Lakehouse, Mesh, Fabric — and the Glue Between Them",
+    category: "definition",
+    tags: ["architecture", "lakehouse", "data-mesh", "orchestration"],
+    summary:
+      "Four architecture words you will be asked about, what problem each one actually solves, and the unglamorous glue layer that decides whether any of it works.",
+    body: `These words get used as if they compete. Mostly they answer different
+questions, and two of them are organisational rather than technical.
+
+| Pattern | The problem it solves | The trade |
+|---|---|---|
+| **Warehouse** | Fast, governed SQL over modelled tables | Structure up front; awkward for unstructured data |
+| **Data lake** | Store anything, cheaply, decide later | Becomes a swamp without catalog and contracts |
+| **Lakehouse** | Lake storage with warehouse behaviour — ACID tables, schema, time travel (Delta, Iceberg, Hudi) | Younger tooling; engine and table-format lock-in is real |
+| **Data mesh** | Scaling *ownership*: domain teams own their data as products | An operating model, not a purchase — fails without platform support |
+| **Data fabric** | A metadata and virtualisation layer across scattered systems | Heavy vendor framing; easy to buy, hard to realise |
+
+Mesh and fabric are frequently posed as rivals. Mesh is about who is
+accountable; fabric is about how systems are connected. An organisation can
+genuinely want both.
+
+## Batch, streaming, and the honest question
+Streaming is not automatically better. The question is never "how fresh can
+it be?" but **"what decision changes if this is one hour old instead of one
+second?"** Fraud scoring and payment status need seconds. A monthly
+contribution report does not, and paying streaming prices for it is a
+transfer from your budget to your vendor.
+
+## The glue layer
+Between the boxes on the architecture diagram sits the part nobody puts on
+the slide and everybody fights with:
+
+- **Orchestration** — what runs, in what order, and what happens on failure
+  (Airflow, Dagster, Step Functions).
+- **Catalog and lineage** — what exists, who owns it, what breaks if it
+  changes (Unity Catalog, Glue Data Catalog, Collibra, Atlan).
+- **Contracts and tests** — the promises a table makes, enforced before bad
+  data reaches a consumer.
+- **Access and tenancy** — one implementation, not one per tool.
+
+Architecture reviews argue about the storage engine. Production incidents are
+almost always in the glue. See [[tools-glue-and-serverless-etl]],
+[[medallion-architecture]] and [[data-quality-dimensions]].
+
+**Takeaway for a DPM:** pick the pattern that matches your ownership model
+and your freshness requirement, then spend your attention on orchestration,
+lineage and contracts — that is where reliability is actually won or lost.`,
+    source: "Synthesized for DPM Lab from vendor documentation and public positioning (as of 2026).",
+  },
+  {
+    slug: "tools-glue-and-serverless-etl",
+    title: "AWS Glue and the Serverless Glue Layer",
+    category: "definition",
+    tags: ["aws", "glue", "etl", "orchestration", "tools"],
+    summary:
+      "What AWS Glue is, how its catalog became the thing people actually depend on, and where it fits against Fivetran, dbt and Airflow.",
+    body: `**AWS Glue** is a serverless data-integration service: it runs Spark jobs
+without you managing a cluster, and it keeps a metadata catalog of your
+tables. Teams usually arrive at it because they are already on AWS and want
+ETL without infrastructure.
+
+## The pieces
+| Piece | What it does |
+|---|---|
+| **Glue ETL jobs** | Serverless Spark (or Python shell) transformations |
+| **Glue Data Catalog** | A Hive-compatible metastore — the schema registry that Athena, Redshift Spectrum and EMR all read |
+| **Crawlers** | Scan files in S3 and infer tables and partitions into the catalog |
+| **Glue Studio** | Visual job builder on top of the same engine |
+| **DataBrew** | No-code cleaning and profiling for analysts |
+
+The catalog is the part that matters most strategically. Once several query
+engines read it, it becomes the shared definition of what exists — which is
+useful, and is also the thing that is hardest to migrate away from later.
+
+## Around it, the rest of the serverless glue
+**Step Functions** for orchestration with retries and error branches,
+**Lambda** for small event-driven work, **EventBridge** for scheduling and
+events, **S3** as the storage layer underneath everything.
+
+## Where it fits against the others
+| Need | Reach for |
+|---|---|
+| Pull from SaaS APIs with managed connectors | Fivetran, Airbyte |
+| Transform tables already in the warehouse, with tests and lineage | dbt |
+| Orchestrate a complex dependency graph across many systems | Airflow, Dagster |
+| Serverless Spark over files in S3, plus a shared catalog | **Glue** |
+
+Glue and dbt are not substitutes. A common shape is Glue for file-level
+ingestion and heavy Spark work, dbt for modelling inside the warehouse, and
+Step Functions or Airflow sequencing both.
+
+## Gotchas worth knowing
+- Billing is per **DPU-hour** with a minimum per job, so many tiny jobs cost
+  more than they look like they should.
+- Crawler-inferred schemas drift. Teams eventually declare schemas instead.
+- Cold starts make Glue a poor fit for low-latency work — that is Lambda's job.
+- It is firmly AWS-native; a multi-cloud strategy will meet friction here.
+
+**What a Data PM asks:** what reads the catalog besides this job? What is the
+cost per run and how often does it run? What happens on partial failure —
+retry, skip, or a half-written table? See [[tools-integration-pipelines]] and
+[[data-architecture-patterns]].`,
+    source: "Synthesized for DPM Lab from vendor documentation and public positioning (as of 2026).",
+  },
 ];
 

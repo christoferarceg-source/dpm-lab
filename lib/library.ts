@@ -72,6 +72,24 @@ export const libraryParts: LibraryPart[] = [
       "The names you'll hear in every interview and vendor pitch, organised the way the market is: a map of the stack first, then the warehouses and lakehouses where SQL runs (Snowflake, Databricks, BigQuery, Redshift, Fabric), the tools that move and shape data (Fivetran, dbt, Airflow, Kafka, Informatica, Talend, Ab Initio), the BI and semantic layers people actually look at (Tableau, Power BI, Looker, Qlik, Redash), the quality and governance tools that turn SLOs into monitors (Monte Carlo, Great Expectations, Soda, Collibra, Alation, Atlan, DataOS), and the ML platforms. Each entry says what the tool does, how you'd use it in your first hour, and what a Data PM asks about it.",
     entries: ["modern-data-stack-map", "tools-warehouses-lakehouses", "tools-integration-pipelines", "tools-bi-semantic-layer", "tools-quality-governance-catalog", "tools-ml-platforms"],
   },
+  {
+    slug: "payments",
+    number: 6,
+    title: "Payments as a data product",
+    kicker: "A domain",
+    intro:
+      "One industry, end to end, because payments is where every idea in this library gets tested at once. A payment is three tables and the hard one is the join. Reconciliation is the metric finance actually feels, in the week of the close. Contribution tells you which revenue line your business really runs on — and it is rarely the headline price. And a quiet customer is a question, not a lost customer: classify the silence before you explain it.",
+    entries: ["payments-data-model", "reconciliation-and-matching", "payment-unit-economics", "retention-vs-share-of-wallet"],
+  },
+  {
+    slug: "retrieval-and-glue",
+    number: 7,
+    title: "Retrieval and the glue",
+    kicker: "Plumbing",
+    intro:
+      "What sits under an AI feature and under every architecture diagram. RAG is a data-pipeline product wearing an AI hat, and it fails at chunking and retrieval far more often than at the model. The four architecture words you will be asked to compare answer different questions, two of them organisational. And the glue between the boxes — orchestration, catalog, contracts, access — is where production incidents actually happen.",
+    entries: ["rag-architecture", "data-architecture-patterns", "tools-glue-and-serverless-etl"],
+  },
 ];
 
 const bySlug = new Map(kbEntries.map((e) => [e.slug, e]));
