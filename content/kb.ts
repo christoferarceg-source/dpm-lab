@@ -1059,58 +1059,113 @@ the part of your P&L that barely exists. See [[metric-types]].`,
   },
   {
     slug: "retention-vs-share-of-wallet",
-    title: "Retention in a Payments Product: Artifacts, Cohorts, Share of Wallet",
+    title: "Is It Churn? A Ladder for Classifying Quiet Accounts",
     category: "framework",
-    tags: ["payments", "retention", "cohorts", "measurement"],
+    tags: ["payments", "retention", "cohorts", "share-of-wallet", "measurement"],
     summary:
-      "A quiet account is not a lost account. Classify the silence before you explain it, and check whether the bigger gap is customers leaving or customers only partly using you.",
-    body: `Most payments dashboards flag a customer as inactive after some window
-with no payment. That flag is a **question**, not a finding.
+      "Four situations produce the same silence. An ordered classification ladder separates them, four parameters decide your churn number, and share of wallet is the half most teams forget to size.",
+    body: `A dashboard that flags a customer after 30 quiet days is asking a question,
+not reporting a fact. Four very different situations produce the same
+silence, and they lead to opposite decisions. Your job is to separate them
+with a rule you can write down, not with judgement applied case by case.
 
-## Four reasons an account goes quiet
-1. **Nothing was due.** Construction firms pay between projects; schools buy
-   before term; some obligations are bimonthly by law. A 30-day window
-   against a 60-day cycle manufactures churn.
-2. **You lost visibility.** The invoice connection broke, so you cannot see
-   what they owed — or whether they paid it.
-3. **They paid elsewhere.** Real demand, lost to a bank portal or a rival.
-   This is the only group worth winning back.
-4. **They are genuinely gone.**
+## The ladder
+Classify every account by the **first rule that matches**. Order is the
+whole design: an account can satisfy several, and the order encodes which
+question dominates.
 
-Classify every flagged account into those four before you explain anything.
-In one real case, of 454 accounts the dashboard called inactive, 90 had
-almost nothing due, 30 had broken coverage, and 94 were still paying inside
-a wider window. Only 240 had actually stopped — the chart overstated churn
-by 89%.
+| # | State | Rule | What it means | Action |
+|---|---|---|---|---|
+| 1 | **Too new** | Started after the maturity cut-off | Not enough history to judge | Exclude from the denominator |
+| 2 | **Active** | At least one settled payment inside the activity window | Still using you | Measure share, not retention |
+| 3 | **No visibility** | Any day in the review period outside a *complete* coverage window | You cannot see what they owed | Fix the connection before judging |
+| 4 | **Nothing due** | Fewer than N of the review months had an obligation due | They owed you nothing to do | Re-check at the next due date |
+| 5 | **Lapsed** | Everything else | Real demand, paid elsewhere | The only group worth winning back |
 
-## Beware the measurement artifact
-Two patterns to check before believing a retention curve:
+Why the order matters: a seasonal customer with a broken data connection is
+rule 3, not rule 4 — you genuinely do not know whether they had bills. Put
+"nothing due" above "no visibility" and you will confidently report that a
+customer had a quiet quarter when in fact you went blind.
 
-- **Cadence.** If obligations arrive every two months and your chart counts
-  in 30-day buckets, the curve will zig-zag and the dips are not customers
-  leaving.
-- **A cliff at a fixed age.** A drop that always lands at the same tenure is
-  usually something *you* did on a timer — an introductory offer expiring, a
-  trial ending, a contract renewing.
+## Pin the four choices down
+The ladder has four free parameters. Pick them deliberately and write them
+in the metric definition, because each one silently moves your churn number.
 
-## Look for the natural experiment first
-If an offer ran for four months and not before or after, you already have
-treatment and control at matched tenure, sitting in data you collected
-anyway. Comparing the groups costs nothing and is often cleaner than the
-experiment you were about to design. Run the new experiment for the question
-the history genuinely cannot answer.
+| Choice | Typical | Why it matters |
+|---|---|---|
+| **Activity window** | 30–90 days | Must be longer than your customers' payment cycle |
+| **Review period** | The last full quarter | Shorter periods amplify seasonality |
+| **Due-months threshold** | 2 of 3 months | Guards against one-off buyers looking like churn |
+| **Coverage requirement** | Every day complete | Partial coverage is not coverage |
 
-## Retention is not the only pool
-A customer who still pays you may be sending most of their volume somewhere
-else. **Share of wallet** — what fraction of a customer's eligible payments
-run through you — frequently reveals more money than churn does, and those
-customers do not have to be re-sold. Churned accounts often sit near zero
-share, which means winning them back is a sales motion, not a product fix.
+## The classification, in SQL
+\`\`\`sql
+SELECT c.company_id,
+       CASE
+         WHEN c.activated_at >= :maturity_cut            THEN 'TOO_NEW'
+         WHEN p.last_settled_at >= :window_start         THEN 'ACTIVE'
+         WHEN cov.complete_days < :period_days           THEN 'NO_VISIBILITY'
+         WHEN o.months_with_a_bill < :min_months         THEN 'NOTHING_DUE'
+         ELSE 'LAPSED'
+       END AS state
+FROM   companies c
+LEFT JOIN (SELECT company_id, MAX(created_at) AS last_settled_at
+           FROM payments WHERE status = 'SETTLED' GROUP BY company_id) p
+       ON p.company_id = c.company_id
+LEFT JOIN (SELECT company_id, COUNT(DISTINCT day) AS complete_days
+           FROM coverage_days WHERE status = 'COMPLETE'
+             AND day BETWEEN :period_start AND :period_end
+           GROUP BY company_id) cov
+       ON cov.company_id = c.company_id
+LEFT JOIN (SELECT company_id,
+                  COUNT(DISTINCT DATE_TRUNC('month', due_at)) AS months_with_a_bill
+           FROM obligations
+           WHERE due_at BETWEEN :period_start AND :period_end
+           GROUP BY company_id) o
+       ON o.company_id = c.company_id;
+\`\`\`
 
-**Takeaway for a DPM:** split the flag into causes, check whether the shape
-of the curve is an artifact of your own calendar, and compare the leak
-inside your active base against the loss outside it before choosing where
-to spend. See [[funnel-conversion-analysis]] and [[payment-unit-economics]].`,
+A \`CASE\` ladder is the right shape precisely because it short-circuits:
+SQL evaluates top to bottom and stops at the first true branch, which is
+exactly the precedence you designed.
+
+## Two artifacts to rule out before believing a curve
+**Cadence against window.** If obligations arrive every two months and your
+chart counts in 30-day buckets, the curve will zig-zag and the troughs are
+arithmetic, not customers. Rule: the activity window must be at least as
+long as the longest normal gap between a customer's bills.
+
+**A cliff at a fixed age.** A drop that always lands at the same tenure —
+regardless of which month the customer joined — is almost never the market.
+It is something *you* run on a timer: an intro offer ending, a trial
+expiring, a contract renewing. Test it by lining cohorts up by age rather
+than by calendar date, and comparing groups that did and did not get the
+thing on the timer. If the cliff appears only in the exposed cohorts, you
+have your answer without running an experiment.
+
+## The other half: share of wallet
+Keeping a customer and *being used by* a customer are different metrics.
+
+> **share of wallet** = eligible spend through you ÷ total eligible spend
+> *(eligible = obligations you could have served, where you know the channel)*
+
+Two numbers per segment tell you where the money is:
+
+| | What it measures | Who to work on |
+|---|---|---|
+| **Retention** | Did they stop entirely? | Lapsed accounts — a sales motion |
+| **Share of wallet** | How much of them do you have? | Active accounts — a product motion |
+
+Lapsed accounts usually sit near zero share, so winning them back means
+re-selling. Active accounts sitting at 70% are already sold, and the missing
+30% is often the larger and cheaper pool. Always size both before choosing
+where to spend.
+
+**Takeaway for a DPM:** write the ladder down, pin the four parameters, and
+report the split — not the single churn number. Then check whether your
+biggest leak is customers leaving or customers only partly using you. See
+[[funnel-conversion-analysis]], [[metric-types]] and
+[[payment-unit-economics]].`,
     source: "Written from the BillPay Mexico product case (fictional data packet), 2026.",
   },
   {
