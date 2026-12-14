@@ -1,4 +1,4 @@
-(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,44336,e=>{"use strict";e.s(["flashcards",0,[{id:"fc-dpm-definition",kbSlug:"what-is-a-data-product-manager",front:"What does a Data Product Manager manage, and at the intersection of which three things does the role sit?",back:"Data products — warehouses, platforms, analytics tools, pipelines, ML models — at the intersection of data, technology, and business."},{id:"fc-risk-profile",kbSlug:"four-key-shifts",front:"Four Key Shifts — how does the RISK PROFILE differ between a general PM and a data PM?",back:"General PM: ship (potentially) buggy code, push a fix. Data PM: ship bad data, lose trust — often permanently."},{id:"fc-success-metrics",kbSlug:"four-key-shifts",front:"Four Key Shifts — what SUCCESS METRICS replace usage/engagement/retention for a data PM?",back:"Data quality, decision velocity, and trust signals."},{id:"fc-team-question",kbSlug:"four-key-shifts",front:"Four Key Shifts — the team's default question changes from 'When can we ship?' to what?",back:"'How do we validate?'"},{id:"fc-medallion",kbSlug:"medallion-architecture",front:"Name the three medallion layers and what each holds.",back:"Bronze = raw ingestion. Silver = filtered, cleaned, augmented. Gold = business-level aggregates that feed analytics, AI, and reporting."},{id:"fc-north-star",kbSlug:"metric-types",front:"Define a North Star metric and give the Playbook's Sales example.",back:"The domain's leading metric, tied directly to business outcomes. Example: revenue_generated."},{id:"fc-functional",kbSlug:"metric-types",front:"Define a Functional metric and give the Playbook's Sales example.",back:"The leading metric for a specific function within the domain. Example: #deals_closed_value."},{id:"fc-granular",kbSlug:"metric-types",front:"Define a Granular metric and give the Playbook's Sales example.",back:"An indicator of effectiveness that explains WHY a functional metric moved. Example: conversion_rate."},{id:"fc-mdt",kbSlug:"canvas-data-product-design",front:"What is a Metric Dependency Tree (MDT) and why does it make root-cause analysis tractable?",back:"A tree where granular metrics roll up into functional metrics, which roll up into the North Star. RCA = walking down the tree from the number that moved to the leaf that explains it."},{id:"fc-logical-model",kbSlug:"canvas-data-product-design",front:"The logical data model (Week 2) has five parts. Name them.",back:"Entities, Dimensions, Measures, Relationships, SLOs (+ Semantics as context around all of them)."},{id:"fc-activation",kbSlug:"data-product-activation",front:"A data product activates once which FOUR pieces exist?",back:"Input ports, transformation steps, output ports, SLOs."},{id:"fc-week1",kbSlug:"bullseye-data-product-market-fit",front:"Week 1 (The Bullseye) — what are the four steps, in order?",back:"1) Retrieve requirements from end users. 2) Map the existing user journey. 3) Align on data's new purpose (value prop). 4) Identify North Star / functional / granular metrics."},{id:"fc-week1-duration",kbSlug:"bullseye-data-product-market-fit",front:"How long should you spend on Week 1 discovery at minimum, and what kind of metrics should you pick for a proof of value?",back:"At least one full week. Pick hard-hitting metrics directly useful to leadership."},{id:"fc-maturity",kbSlug:"data-product-maturity-stages",front:"Name the four data-product maturity stages, from least to most mature.",back:"Ad-hoc → Reactive → Strategy-driven → Purpose-driven."},{id:"fc-ssi",kbSlug:"self-service-infrastructure",front:"What does a self-service infrastructure (SSI) let an analytics engineer do instead of building plumbing?",back:"Declare input/output locations and transform steps; the SSI supplies workflows, services, secrets, connectors, monitors, policies, and contracts as ready-to-use resources."},{id:"fc-gtm",kbSlug:"go-to-market-launch",front:"Week 4 (Launch) — what does 'native accessibility' mean for data product adoption?",back:"Exist where the user already is: work with the tools they already use rather than asking them to adopt a new interface."},{id:"fc-proof",kbSlug:"proof-of-value-performance",front:"Which stage of the 6-week playbook should get the HIGHEST share of effort, and why?",back:"Post-launch/adoption (Weeks 5–6) — it's where you learn how real users interact with the product and generate the feedback loop that drives the MVP."},{id:"fc-ontology",kbSlug:"ontology-as-infrastructure",front:"Why did enterprises function without formal ontologies for years, and what changed with AI agents?",back:"Meaning was localized in silos and humans silently resolved ambiguity. Autonomous agents can't — they pick whichever definition they hit first, and the guess compounds at scale."},{id:"fc-observability",kbSlug:"agent-observability-gap",front:"What's the difference between agent observability and agent evaluation?",back:"Observability tells you the agent RAN (latency, tokens, errors). Evaluation tells you whether it was RIGHT. Most teams have the first, about half have the second."},{id:"fc-lean-ai",kbSlug:"lean-ai-cost-economics",front:"Lean AI — what's the mature alternative to choosing between small and large models?",back:"Route by difficulty: narrow/small models for the high-volume well-defined slice, frontier models only for the hard fraction that needs them. Cost-per-outcome is the metric."},{id:"fc-oee",kbSlug:"oee-manufacturing-case-study",front:"Write the OEE formula and the threshold considered world-leading.",back:"OEE = Machine Availability × Process Efficiency × Product Quality. 85%+ is world-leading; most sit at 40–60%."},{id:"fc-dq-dimensions",kbSlug:"data-quality-dimensions",front:"Name the six data-quality dimensions.",back:"Completeness, uniqueness, timeliness (freshness), consistency, validity, accuracy."},{id:"fc-slo-parts",kbSlug:"data-quality-dimensions",front:"What three parts make a data SLO checkable, as opposed to a wish?",back:"A measurement (a query), a threshold, and when it is evaluated. 'The job runs at 02:00' is a schedule, not an SLO."},{id:"fc-success-not-enough",kbSlug:"data-quality-dimensions",front:"Give two ways a pipeline run can report 'success' and still deliver wrong data.",back:"Re-ingesting yesterday's file (duplicates) and processing a partial file (row count collapses). Neither is visible to a status column."},{id:"fc-funnel-three",kbSlug:"funnel-conversion-analysis",front:"'Conversion rate' hides three questions. What are they, and which needs the history log?",back:"Overall conversion (did it close?), stage-to-stage conversion (where do they drop?), velocity (where do they stall?). The last two need the append-only stage history."},{id:"fc-rca-first-step",kbSlug:"funnel-conversion-analysis",front:"Before slicing a conversion drop by any dimension, what artifact do you rule out first?",back:"Open deals in recent cohorts: restrict to resolved deals (won + lost) on cohorts old enough to have closed."},{id:"fc-fanout",kbSlug:"sql-toolkit-for-data-pms",front:"What is join fan-out and how do you avoid it?",back:"Joining a 1:N table before an aggregate multiplies the measure once per child row. Aggregate the N side first (in a CTE), then join."},{id:"fc-left-join-where",kbSlug:"sql-toolkit-for-data-pms",front:"Why does a WHERE condition on the right-hand table break a LEFT JOIN completeness check?",back:"Unmatched rows have NULL in those columns, and NULL = 'x' is never true, so the WHERE drops exactly the missing rows. Put the condition in ON."},{id:"fc-grain-window",kbSlug:"sql-toolkit-for-data-pms",front:"Rule of thumb for running totals and moving averages?",back:"Grain first, window second: aggregate to the reporting grain in a CTE, then apply SUM/AVG OVER."},{id:"fc-sql-clause-order",kbSlug:"sql-101",front:"SQL clause order?",back:"SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY → LIMIT."},{id:"fc-where-vs-having",kbSlug:"sql-101",front:"WHERE vs HAVING?",back:"WHERE filters rows before grouping; HAVING filters groups after, so only HAVING can use COUNT(*)."},{id:"fc-pandas-filter",kbSlug:"python-pandas-101",front:"pandas equivalent of WHERE stage = 'closed_won'?",back:"deals[deals['stage'] == 'closed_won'] — a boolean Series inside square brackets keeps the True rows."},{id:"fc-pandas-merge",kbSlug:"python-pandas-101",front:"pandas equivalent of JOIN … ON account_id, and of LEFT JOIN?",back:"deals.merge(accounts, on='account_id'); add how='left' for a LEFT JOIN."},{id:"fc-dpm-vs-roles",kbSlug:"what-is-a-data-product-manager",front:"One line each: how does a Data PM differ from an analyst, a data engineer, and a data manager?",back:"Analyst: the analytical how (consumes data products). Engineer: builds the infrastructure. Data manager: operational oversight and compliance. Data PM: the strategic what and why; defines requirements and prioritizes the backlog."},{id:"fc-data-product-def",kbSlug:"what-is-a-data-product",front:"Define a data product in one sentence, and name the three forces that create one.",back:"A curated, reliable, reusable data asset intentionally designed for ongoing use, with a domain boundary, stable model, embedded validation, and clear access. Forces: stable semantics, embedded governance, defined consumer purpose."},{id:"fc-not-a-data-product",kbSlug:"what-is-a-data-product",front:"Why is a dataset not a data product? A dashboard? A pipeline?",back:"Dataset: storage isn't productisation (no stewardship/service expectations). Dashboard: a consumption layer, not the governed logic. Pipeline: movement isn't ownership (no durable quality guarantee)."},{id:"fc-product-types",kbSlug:"what-is-a-data-product",front:"Name the three data product types and what each is for.",back:"Source-aligned: expose domain data faithfully with contracts. Aggregate: consolidate cross-domain logic into standard measures. Consumer-aligned: purpose-built for one use case's latency, interface, and guarantees."},{id:"fc-stack-layers",kbSlug:"modern-data-stack-map",front:"Name the layers of the modern data stack in the order data flows, with one tool each.",back:"Sources (CRM) → ingestion (Fivetran, Kafka) → warehouse/lakehouse (Snowflake, Databricks) → transformation/orchestration (dbt, Airflow) → semantic layer/BI (Looker, Tableau); quality/catalog/governance across all (Monte Carlo, Atlan); ML platforms at the end (MLflow)."},{id:"fc-etl-elt",kbSlug:"modern-data-stack-map",front:"ETL vs ELT, and why it matters to a Data PM?",back:"ETL transforms before loading (Informatica, Ab Initio). ELT loads raw first and transforms in the warehouse (Fivetran + dbt), so raw stays available to re-derive metrics when a definition changes."},{id:"fc-snowflake-databricks",kbSlug:"tools-warehouses-lakehouses",front:"Snowflake vs Databricks in one line each.",back:"Snowflake: cloud warehouse, storage and compute separated, billed by warehouse run-time. Databricks: lakehouse on open files (Delta Lake) processed by Spark, with notebooks, Unity Catalog, and MLflow."},{id:"fc-ab-initio",kbSlug:"tools-integration-pipelines",front:"What is Ab Initio and where do you meet it?",back:"A proprietary high-performance parallel ETL platform (GDE graphs, Co>Operating System, metadata hub with lineage). Large banks, telecoms, government; usually the incumbent, and the question is what it would take to move off it."},{id:"fc-semantic-layer",kbSlug:"tools-bi-semantic-layer",front:"What is a semantic layer, and which tool is the classic example?",back:"The place where a metric is defined once over modelled tables and every dashboard, notebook, or agent reads it. Looker's LookML; also dbt metrics, Cube, Fabric's semantic model."},{id:"fc-observability-vs-tests",kbSlug:"tools-quality-governance-catalog",front:"Monte Carlo vs Great Expectations / Soda / dbt tests?",back:"Monte Carlo discovers anomalies you didn't write checks for (freshness, volume, schema) with lineage. The others enforce the checks you did write. Mature teams use both."}]])},87110,e=>{"use strict";let t=[{slug:"what-is-a-data-product-manager",title:"What is a Data Product Manager?",category:"definition",tags:["role","fundamentals"],summary:"A DPM sits at the intersection of data, technology, and business, managing data warehouses, platforms, pipelines, and ML models the way a PM manages a product.",body:`A **Data Product Manager (DPM)** is a specialized role at the intersection of
+(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,87110,e=>{"use strict";let t=[{slug:"what-is-a-data-product-manager",title:"What is a Data Product Manager?",category:"definition",tags:["role","fundamentals"],summary:"A DPM sits at the intersection of data, technology, and business, managing data warehouses, platforms, pipelines, and ML models the way a PM manages a product.",body:`A **Data Product Manager (DPM)** is a specialized role at the intersection of
 **data, technology, and business**. Where a traditional PM manages the
 lifecycle of a physical or software product, a DPM manages *data products*:
 data warehouses, data platforms, analytics tools, data pipelines, or ML
@@ -506,4 +506,317 @@ consume and the decisions they feed. Know the parts.
 2. **Reproducibility**: can we retrain the live version from tracked code, data, and parameters?
 3. **Evaluation**: a held-out set with agreed answers, run before every change (week 6's agent lesson applies to classical models too).
 4. **Monitoring**: drift in inputs and outputs, not just uptime.
-5. **Cost per correct prediction**, the Lean AI metric.`,source:"Synthesized for DPM Lab from vendor documentation and public positioning (as of 2026)."}];e.s(["kbEntries",0,t])}]);
+5. **Cost per correct prediction**, the Lean AI metric.`,source:"Synthesized for DPM Lab from vendor documentation and public positioning (as of 2026)."},{slug:"payments-data-model",title:"How a Payment Becomes Data",category:"definition",tags:["payments","fintech","data-model","spei"],summary:"A payments product is three tables — what is owed, what moved, and which paid which — and the third one is where the product lives or dies.",body:`Every payments product, under whatever branding, resolves to three things:
+
+| Table | What it holds | Where it comes from |
+|---|---|---|
+| **Obligations** | What the customer owes: supplier invoices, scheduled contributions | Tax authority sync, ERP sync, or the customer typing it |
+| **Payments** | Money that actually moved: amount, rail, funding source, status | Your own ledger plus the payment provider's confirmation |
+| **Allocations** | Which payment settled which obligation | Captured at creation, guessed by a matcher, or entered by hand |
+
+The first two are bookkeeping. **The third is the product.** Without it you
+have moved money but you cannot tell anyone what it paid for, and the
+customer's accountant still has to do the work by hand.
+
+## The rail and the identifiers
+In Mexico, **SPEI** is the interbank rail — near-real-time, and where most
+business supplier payments go. An account is addressed by a **CLABE**, an
+18-digit number. The invoice is a **CFDI**, the electronic tax invoice, and
+its identity is the **UUID** (folio fiscal). That UUID is the only reliable
+way to say which invoice a payment paid.
+
+The catch, and it is the whole problem: a CFDI carries no structured due
+date, and a SPEI transfer carries no invoice reference unless something in
+your product puts one there. The rail and the invoice were designed by
+different people for different reasons, and nothing joins them.
+
+## Four ways an allocation gets created
+1. **At creation** — the customer paid *from* the invoice, so you knew.
+2. **Carried in the file** — a bulk upload with a UUID column filled in.
+3. **By the matcher** — amount and supplier, guessed after the fact.
+4. **By hand** — the customer sits in a screen and links them.
+
+Each step down that list is cheaper for you and more expensive for the
+customer. The share of payments that never reach step 1 or 2 is a real
+product metric, not an engineering detail.
+
+## Coverage is not the same as nothing owed
+You only see a customer's obligations while their connection works. A tax
+authority authorisation expires; an accountant changes; an ERP sync breaks.
+An empty month can mean *they owed nothing* or *we stopped looking*, and
+those lead to opposite decisions. Any serious payments data model carries a
+**coverage table** saying which periods are complete, partial or dark — and
+every metric built on obligations has to respect it.
+
+**Takeaway for a DPM:** the join key is the product. Design the flow so the
+invoice identity travels with the money, because recovering it afterwards is
+guesswork you will be apologising for. See [[reconciliation-and-matching]].`,source:"Written from the BillPay Mexico product case (fictional data packet), 2026."},{slug:"reconciliation-and-matching",title:"Reconciliation: Why Payments and Invoices Drift Apart",category:"framework",tags:["payments","reconciliation","matching","ap-automation"],summary:"What breaks payment-to-invoice matching, how to design a matcher that is trusted, and why the right posture is to propose rather than write.",body:`**Reconciliation** is answering "which invoice did this transfer pay?" at
+the end of the month, for every transfer. Finance teams call it the close.
+It is the week their month is hardest, and it is where a payments product
+is kept or dropped.
+
+## Where it breaks
+- **Bulk files.** One upload, hundreds of suppliers, and the invoice
+  reference column is optional — so it is empty. This is usually the
+  largest channel by volume and the worst by match rate.
+- **One payment, several invoices.** A customer pays a supplier's three
+  invoices with a single transfer. One-to-one matching cannot represent it.
+- **Partial payments.** Half now, half later. Same problem, inverted.
+- **The provider's statement.** Some providers send one line per transfer
+  the same day; others send one line per *file* and the per-transfer detail
+  the next business day. Your matcher's timing depends on which.
+- **Receipts that do not say.** A payment receipt is not required to carry
+  the paying account, so it often cannot tell you where the money came from.
+
+## The shape of a matcher you can trust
+A conservative rule beats a clever one, because a wrong link is worse than
+no link — it silently corrupts the customer's books.
+
+A defensible rule matches on **exact amount**, requires the **invoice to
+pre-date the payment**, requires the dates to be **within a sensible
+window**, and then demands **uniqueness in both directions**: exactly one
+candidate invoice for this payment, and that invoice claimed by no other
+payment. Anything ambiguous goes to a human rather than being guessed.
+
+## Propose, do not write
+The strong design posture is that the matcher produces a **proposal**, a
+person approves it, and only then does anything touch the ledger. That
+gives you an audit trail, an undo, and a safe way to ship a matcher whose
+accuracy you have not yet proven in production.
+
+Block the dangerous cases outright: an invoice already linked, an invoice
+already settled, a different company, an amount that does not agree, a
+duplicate approval.
+
+## The metric
+**Unmatched share** — of the payments settled in a period, what fraction had
+no automatic allocation. Count by payment, not by amount, or a handful of
+large transfers will hide a broken channel. Track it per origin: the gap
+between your best channel and your worst is the size of the prize.
+
+**Takeaway for a DPM:** matching accuracy is a trust metric, and trust is
+asymmetric. Measure the unmatched share by channel, fix the channel that
+carries the volume, and never let a matcher write to a ledger unsupervised.
+See [[payments-data-model]] and [[data-quality-dimensions]].`,source:"Written from the BillPay Mexico product case (fictional data packet), 2026."},{slug:"payment-unit-economics",title:"Where a Payments Product Actually Makes Money",category:"framework",tags:["payments","unit-economics","contribution","pricing"],summary:"Contribution per customer, the difference between fee income and financing income, and why the headline price is often a rounding error.",body:`**Contribution** is what is left after the costs that move with each
+transaction:
+
+> contribution = transaction fees + financing fees − cost of funds −
+> provider cost − support cost
+
+Not gross margin, not revenue. It is the number that tells you whether one
+more customer, or one more peso of volume, makes you better off.
+
+## Two revenue lines that behave nothing alike
+| | Transaction fee | Financing fee |
+|---|---|---|
+| Charged | Flat, per payment | Percentage of the amount financed |
+| Scales with | Payment **count** | Payment **value** |
+| Typical size | A few pesos | 1–3% of the amount |
+| Competitive pressure | Brutal — rivals go free | Much lower |
+
+A worked example from a real case shape: an average supplier payment of
+**MXN 94,354** with a **MXN 9** transfer fee. That fee is **0.01%** of the
+amount. Financing the same payment at 2% against a 0.5% cost of funds nets
+**1.5%** — about 150 times more. In that business, 99.2% of contribution came
+from financing and 0.8% from transfer fees.
+
+The strategic consequence: a competitor offering free transfers is attacking
+0.8% of your economics. Responding with a discount budget can easily cost
+more than the entire fee line it is defending.
+
+## Put every option in one unit
+Once you know contribution per peso of volume, every roadmap option can be
+priced the same way. If settled volume returns ~0.93% in contribution and
+MXN 647.9M of eligible payments go to competitors each quarter, then **one
+percentage point of share is worth about MXN 60k a quarter** — and a project
+costing MXN 264k has to win 4.4 points, or 2.2 points sustained over two
+quarters. Now a build, a discount and a new product line are comparable.
+
+## Watch for cannibalisation
+A feature can move volume from a high-margin line to a low-margin one and
+look like growth. If a new flow lets customers fund payments from money they
+have collected rather than from your credit line, the volume stays and the
+**financing margin disappears**. Always ask whether the new revenue is
+*incremental* or just relocated.
+
+**Takeaway for a DPM:** find which line the money is actually on before you
+price, discount or build. The loudest competitive threat is often aimed at
+the part of your P&L that barely exists. See [[metric-types]].`,source:"Written from the BillPay Mexico product case (fictional data packet), 2026."},{slug:"retention-vs-share-of-wallet",title:"Retention in a Payments Product: Artifacts, Cohorts, Share of Wallet",category:"framework",tags:["payments","retention","cohorts","measurement"],summary:"A quiet account is not a lost account. Classify the silence before you explain it, and check whether the bigger gap is customers leaving or customers only partly using you.",body:`Most payments dashboards flag a customer as inactive after some window
+with no payment. That flag is a **question**, not a finding.
+
+## Four reasons an account goes quiet
+1. **Nothing was due.** Construction firms pay between projects; schools buy
+   before term; some obligations are bimonthly by law. A 30-day window
+   against a 60-day cycle manufactures churn.
+2. **You lost visibility.** The invoice connection broke, so you cannot see
+   what they owed — or whether they paid it.
+3. **They paid elsewhere.** Real demand, lost to a bank portal or a rival.
+   This is the only group worth winning back.
+4. **They are genuinely gone.**
+
+Classify every flagged account into those four before you explain anything.
+In one real case, of 454 accounts the dashboard called inactive, 90 had
+almost nothing due, 30 had broken coverage, and 94 were still paying inside
+a wider window. Only 240 had actually stopped — the chart overstated churn
+by 89%.
+
+## Beware the measurement artifact
+Two patterns to check before believing a retention curve:
+
+- **Cadence.** If obligations arrive every two months and your chart counts
+  in 30-day buckets, the curve will zig-zag and the dips are not customers
+  leaving.
+- **A cliff at a fixed age.** A drop that always lands at the same tenure is
+  usually something *you* did on a timer — an introductory offer expiring, a
+  trial ending, a contract renewing.
+
+## Look for the natural experiment first
+If an offer ran for four months and not before or after, you already have
+treatment and control at matched tenure, sitting in data you collected
+anyway. Comparing the groups costs nothing and is often cleaner than the
+experiment you were about to design. Run the new experiment for the question
+the history genuinely cannot answer.
+
+## Retention is not the only pool
+A customer who still pays you may be sending most of their volume somewhere
+else. **Share of wallet** — what fraction of a customer's eligible payments
+run through you — frequently reveals more money than churn does, and those
+customers do not have to be re-sold. Churned accounts often sit near zero
+share, which means winning them back is a sales motion, not a product fix.
+
+**Takeaway for a DPM:** split the flag into causes, check whether the shape
+of the curve is an artifact of your own calendar, and compare the leak
+inside your active base against the loss outside it before choosing where
+to spend. See [[funnel-conversion-analysis]] and [[payment-unit-economics]].`,source:"Written from the BillPay Mexico product case (fictional data packet), 2026."},{slug:"rag-architecture",title:"RAG: Retrieval-Augmented Generation, and Where It Breaks",category:"industry-context",tags:["rag","llm","retrieval","architecture","2026"],summary:"The pipeline from documents to a grounded answer, the five places it fails in production, and the two numbers you have to measure separately.",body:`**Retrieval-augmented generation** puts your own content in front of a
+language model at question time, so the answer is grounded in your data
+rather than in whatever the model remembered during training.
+
+## The pipeline
+| Stage | What happens | What a DPM owns |
+|---|---|---|
+| **Ingest** | Pull documents, tickets, tables, wiki pages | Which sources, and their freshness SLO |
+| **Chunk** | Split into retrievable pieces | Chunk size and overlap; keep tables and headings intact |
+| **Embed** | Turn each chunk into a vector | Model choice; re-embedding cost when you change it |
+| **Index** | Store vectors plus metadata filters | Tenancy, permissions, deletion |
+| **Retrieve** | Fetch the top candidates for a question | Vector, keyword, or hybrid; how many |
+| **Rerank** | Reorder with a sharper, slower model | Whether the latency is worth it |
+| **Generate** | Answer, with citations back to chunks | Refusal behaviour when retrieval is thin |
+
+## Where it actually breaks
+1. **Chunking.** Most bad RAG is bad chunking. A table split down the middle
+   or a clause cut from its heading retrieves as nonsense.
+2. **Retrieval, not the model.** When the answer is wrong, the right chunk
+   usually was not in the context. Check recall before you blame generation.
+3. **Pure vector search on names and codes.** Embeddings are weak on exact
+   identifiers — invoice numbers, SKUs, error codes. **Hybrid** search with
+   keyword matching fixes more than a bigger model will.
+4. **Staleness and permissions.** The index is a copy. It goes out of date,
+   and it will happily serve a document the asker should not see unless
+   permissions are filters at query time, not a cleanup job.
+5. **No evaluation.** Without a graded question set you are shipping vibes.
+
+## Measure two things separately
+- **Retrieval quality** — was the right chunk in the context at all?
+  (recall@k)
+- **Answer faithfulness** — given that context, is the answer supported by
+  it and correctly cited?
+
+Collapsing them into one "accuracy" number hides which half to fix. This is
+the same trap as agent monitoring: knowing a system ran is not knowing it was
+right. See [[agent-observability-gap]].
+
+## What a Data PM asks
+What is the freshness SLO on the index? What happens when retrieval returns
+nothing — does it refuse or improvise? Are citations clickable back to the
+source? What does a correct answer cost, and is a smaller model enough for
+the common questions? See [[lean-ai-cost-economics]] and
+[[ontology-as-infrastructure]].
+
+**Takeaway for a DPM:** RAG is a data-pipeline product wearing an AI hat.
+Freshness, coverage, permissions and evaluation are the roadmap; the model
+is the easy part to swap.`,source:"Synthesized for DPM Lab from current practice (as of 2026)."},{slug:"data-architecture-patterns",title:"Warehouse, Lakehouse, Mesh, Fabric — and the Glue Between Them",category:"definition",tags:["architecture","lakehouse","data-mesh","orchestration"],summary:"Four architecture words you will be asked about, what problem each one actually solves, and the unglamorous glue layer that decides whether any of it works.",body:`These words get used as if they compete. Mostly they answer different
+questions, and two of them are organisational rather than technical.
+
+| Pattern | The problem it solves | The trade |
+|---|---|---|
+| **Warehouse** | Fast, governed SQL over modelled tables | Structure up front; awkward for unstructured data |
+| **Data lake** | Store anything, cheaply, decide later | Becomes a swamp without catalog and contracts |
+| **Lakehouse** | Lake storage with warehouse behaviour — ACID tables, schema, time travel (Delta, Iceberg, Hudi) | Younger tooling; engine and table-format lock-in is real |
+| **Data mesh** | Scaling *ownership*: domain teams own their data as products | An operating model, not a purchase — fails without platform support |
+| **Data fabric** | A metadata and virtualisation layer across scattered systems | Heavy vendor framing; easy to buy, hard to realise |
+
+Mesh and fabric are frequently posed as rivals. Mesh is about who is
+accountable; fabric is about how systems are connected. An organisation can
+genuinely want both.
+
+## Batch, streaming, and the honest question
+Streaming is not automatically better. The question is never "how fresh can
+it be?" but **"what decision changes if this is one hour old instead of one
+second?"** Fraud scoring and payment status need seconds. A monthly
+contribution report does not, and paying streaming prices for it is a
+transfer from your budget to your vendor.
+
+## The glue layer
+Between the boxes on the architecture diagram sits the part nobody puts on
+the slide and everybody fights with:
+
+- **Orchestration** — what runs, in what order, and what happens on failure
+  (Airflow, Dagster, Step Functions).
+- **Catalog and lineage** — what exists, who owns it, what breaks if it
+  changes (Unity Catalog, Glue Data Catalog, Collibra, Atlan).
+- **Contracts and tests** — the promises a table makes, enforced before bad
+  data reaches a consumer.
+- **Access and tenancy** — one implementation, not one per tool.
+
+Architecture reviews argue about the storage engine. Production incidents are
+almost always in the glue. See [[tools-glue-and-serverless-etl]],
+[[medallion-architecture]] and [[data-quality-dimensions]].
+
+**Takeaway for a DPM:** pick the pattern that matches your ownership model
+and your freshness requirement, then spend your attention on orchestration,
+lineage and contracts — that is where reliability is actually won or lost.`,source:"Synthesized for DPM Lab from vendor documentation and public positioning (as of 2026)."},{slug:"tools-glue-and-serverless-etl",title:"AWS Glue and the Serverless Glue Layer",category:"definition",tags:["aws","glue","etl","orchestration","tools"],summary:"What AWS Glue is, how its catalog became the thing people actually depend on, and where it fits against Fivetran, dbt and Airflow.",body:`**AWS Glue** is a serverless data-integration service: it runs Spark jobs
+without you managing a cluster, and it keeps a metadata catalog of your
+tables. Teams usually arrive at it because they are already on AWS and want
+ETL without infrastructure.
+
+## The pieces
+| Piece | What it does |
+|---|---|
+| **Glue ETL jobs** | Serverless Spark (or Python shell) transformations |
+| **Glue Data Catalog** | A Hive-compatible metastore — the schema registry that Athena, Redshift Spectrum and EMR all read |
+| **Crawlers** | Scan files in S3 and infer tables and partitions into the catalog |
+| **Glue Studio** | Visual job builder on top of the same engine |
+| **DataBrew** | No-code cleaning and profiling for analysts |
+
+The catalog is the part that matters most strategically. Once several query
+engines read it, it becomes the shared definition of what exists — which is
+useful, and is also the thing that is hardest to migrate away from later.
+
+## Around it, the rest of the serverless glue
+**Step Functions** for orchestration with retries and error branches,
+**Lambda** for small event-driven work, **EventBridge** for scheduling and
+events, **S3** as the storage layer underneath everything.
+
+## Where it fits against the others
+| Need | Reach for |
+|---|---|
+| Pull from SaaS APIs with managed connectors | Fivetran, Airbyte |
+| Transform tables already in the warehouse, with tests and lineage | dbt |
+| Orchestrate a complex dependency graph across many systems | Airflow, Dagster |
+| Serverless Spark over files in S3, plus a shared catalog | **Glue** |
+
+Glue and dbt are not substitutes. A common shape is Glue for file-level
+ingestion and heavy Spark work, dbt for modelling inside the warehouse, and
+Step Functions or Airflow sequencing both.
+
+## Gotchas worth knowing
+- Billing is per **DPU-hour** with a minimum per job, so many tiny jobs cost
+  more than they look like they should.
+- Crawler-inferred schemas drift. Teams eventually declare schemas instead.
+- Cold starts make Glue a poor fit for low-latency work — that is Lambda's job.
+- It is firmly AWS-native; a multi-cloud strategy will meet friction here.
+
+**What a Data PM asks:** what reads the catalog besides this job? What is the
+cost per run and how often does it run? What happens on partial failure —
+retry, skip, or a half-written table? See [[tools-integration-pipelines]] and
+[[data-architecture-patterns]].`,source:"Synthesized for DPM Lab from vendor documentation and public positioning (as of 2026)."}];e.s(["kbEntries",0,t])}]);
